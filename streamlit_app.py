@@ -10,6 +10,7 @@ from app.data.constants import (
     PATH,
     COL_LAT,
     COL_LONG,
+    EST_SALUD,
 )
 
 from app.data.process_load_data import load_data
@@ -21,26 +22,25 @@ st.set_page_config(page_title="Map Salud (cliente)", layout="wide", page_icon="ð
 st.title("Map Salud")
 
 
-# Cargar CSV local para mostrar markers 
 @st.cache_data
 def get_data():
     return load_data(PATH)
 
 df = get_data()
 
-# Controles de barra lateral
+
 radius_km = st.sidebar.number_input("Radio (km)", min_value=0.1, max_value=50.0, value=1.0, step=0.1)
 top_n = st.sidebar.number_input("Max resultados", min_value=1, max_value=200, value=10, step=1)
 show_all = st.sidebar.checkbox("Mostrar todos los marcadores", value=False)
 
-# Construir un mapa inicial
+# Build initial map centered on the mean coordinates of the data
 center_lat = float(df[COL_LAT].mean())
 center_lon = float(df[COL_LONG].mean())
 m = folium.Map(location=[center_lat, center_lon], zoom_start=12)
 
 if show_all:
     for _, r in df.iterrows():
-        folium.CircleMarker(location=[r["lat"], r["long"]], radius=3, tooltip=r["fna"], color="#333").add_to(m)
+        folium.CircleMarker(location=[r[COL_LAT], r[COL_LONG]], radius=3, tooltip=EST_SALUD, color="#333").add_to(m)
 
 st.markdown("Haz click en el mapa para seleccionar un punto y consultar la API.")
 
@@ -60,21 +60,27 @@ if map_data and map_data.get("last_clicked"):
         "top_n": int(top_n)
     }
 
-    resp = requests.post(url_map_salud, json=payload, timeout=5.0)
-    data = resp.json()
-    if data:
-        # Mostrar resultados
-        results = data.get("results", [])
-        st.subheader("Resultados desde API")
-        if not results:
-            st.info("No se encontraron establecimientos dentro del radio especificado.")
-        else:
+    try:
+        resp = requests.post(url_map_salud, json=payload, timeout=5.0)
+        resp.raise_for_status()  # Raise an error for bad responses
+        results = resp.json().get("results", [])
+
+    except requests.exceptions.ConnectionError:
+        st.error(f"API no disponible, Â¿has levantado uvicorn?")
+        st.stop()
+    except requests.exceptions.RequestException as e:
+        st.error(f"Error al llamar a la API: {e}")
+        st.stop()
+
+    st.subheader("Resultados desde API")
+    if not results:
+        st.info("No se encontraron establecimientos dentro del radio especificado.")
+    else:
             df_res = pd.DataFrame(results)
             st.dataframe(df_res)
 
             # Mostrar mapa centrado en el primer resultado
-            
-            m2 = folium.Map(location=[results[0]["lat"], results[0]["long"]], zoom_start=14)
+            m2 = folium.Map(location=[results[0][COL_LAT], results[0][COL_LONG]], zoom_start=14)
             folium.Marker(
                 location=[lat, lng],
                 tooltip="Tu clic", 
@@ -82,7 +88,7 @@ if map_data and map_data.get("last_clicked"):
             ).add_to(m2)
             for r in results:
                 folium.CircleMarker(
-                    location=[r["lat"], r["long"]],
+                    location=[r[COL_LAT], r[COL_LONG]],
                     radius=6, 
                     tooltip=f"{r['fna']} ({r['distance_km']:.3f} km)"
                 ).add_to(m2)
