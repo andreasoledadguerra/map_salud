@@ -4,7 +4,7 @@ import folium
 from streamlit_folium import st_folium
 import requests
 import pandas as pd
-import numpy as np
+import os 
 
 from app.data.constants import (
     PATH,
@@ -14,8 +14,8 @@ from app.data.constants import (
 
 from app.data.process_load_data import load_data
 
-BASE_URL_MAP_SALUD = "http://localhost:8003"
-url_map_salud = f"{BASE_URL_MAP_SALUD}/api/salud"
+API_URL = os.getenv("API_URL", "http://localhost:8003")  # Set default API URL if not set in environment
+url_map_salud = f"{API_URL}/api/salud"
 
 st.set_page_config(page_title="Map Salud (cliente)", layout="wide", page_icon="🏥")
 st.title("Map Salud")
