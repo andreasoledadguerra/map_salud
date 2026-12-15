@@ -1,9 +1,7 @@
 import pandas as pd
 import numpy as np
-from fastapi import FastAPI, requests
-from pydantic import BaseModel
+from fastapi import FastAPI
 from sklearn.neighbors import BallTree
-from typing import List
 
 from app.data.constants import (
     PATH,
