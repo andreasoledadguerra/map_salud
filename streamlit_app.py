@@ -8,11 +8,8 @@ import numpy as np
 
 from app.data.constants import (
     PATH,
-    RADIUS_EARTH,
     COL_LAT,
     COL_LONG,
-    EST_SALUD,
-    KM_DISTANCE,
 )
 
 from app.data.process_load_data import load_data
