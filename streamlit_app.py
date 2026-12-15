@@ -40,7 +40,12 @@ m = folium.Map(location=[center_lat, center_lon], zoom_start=12)
 
 if show_all:
     for _, r in df.iterrows():
-        folium.CircleMarker(location=[r[COL_LAT], r[COL_LONG]], radius=3, tooltip=EST_SALUD, color="#333").add_to(m)
+        folium.CircleMarker(
+            location=[r[COL_LAT], r[COL_LONG]], 
+            radius=3, 
+            tooltip=r[EST_SALUD], 
+            color="#333",
+            ).add_to(m)
 
 st.markdown("Haz click en el mapa para seleccionar un punto y consultar la API.")
 
@@ -76,20 +81,20 @@ if map_data and map_data.get("last_clicked"):
     if not results:
         st.info("No se encontraron establecimientos dentro del radio especificado.")
     else:
-            df_res = pd.DataFrame(results)
-            st.dataframe(df_res)
+        df_res = pd.DataFrame(results)
+        st.dataframe(df_res)
 
-            # Mostrar mapa centrado en el primer resultado
-            m2 = folium.Map(location=[results[0][COL_LAT], results[0][COL_LONG]], zoom_start=14)
-            folium.Marker(
-                location=[lat, lng],
-                tooltip="Tu clic", 
-                icon=folium.Icon(color="red")
+        # Mostrar mapa centrado en el primer resultado
+        m2 = folium.Map(location=[results[0]["lat"], results[0]["long"]], zoom_start=14)
+        folium.Marker(
+            location=[lat, lng],
+            tooltip="Tu clic", 
+            icon=folium.Icon(color="red")
+        ).add_to(m2)
+        for r in results:
+            folium.CircleMarker(
+                location=[r["lat"], r["long"]],
+                radius=6, 
+                tooltip=f"{r['fna']} ({r['distance_km']:.3f} km)"
             ).add_to(m2)
-            for r in results:
-                folium.CircleMarker(
-                    location=[r[COL_LAT], r[COL_LONG]],
-                    radius=6, 
-                    tooltip=f"{r['fna']} ({r['distance_km']:.3f} km)"
-                ).add_to(m2)
-            st_folium(m2, width=900, height=500)
+        st_folium(m2, width=900, height=500)
