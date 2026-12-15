@@ -1,6 +1,11 @@
 import numpy as np
 import pytest
-from geospatial import haversine_vectorized
+from app.services.geospatial import haversine_vectorized
+
+
+def test_zero_distance():
+    d = haversine_vectorized(10.0, 20.0, np.array([10.0]), np.array([20.0]))
+    assert d[0] == 0.0
 
 def test_haversine_vectorized():
     
