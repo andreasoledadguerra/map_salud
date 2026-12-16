@@ -22,3 +22,7 @@ def test_no_results_in_the_ocean():
     r = client.post("/api/salud", json=payload).json()["results"]
     assert r.status_code == 200
     assert r.json()["results"] == []
+
+def test_invalid_payload_returns_422():
+    r = client.post("/api/salud", json={"lat": "abc"})
+    assert r.status_code == 422
