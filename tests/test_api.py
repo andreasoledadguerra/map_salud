@@ -17,3 +17,8 @@ def test_reported_distance_matches_each_facility():
         )[0]
         assert abs(r["distance_km"] - expected) < 1e-6
 
+def test_no_results_in_the_ocean():
+    payload = {"lat": -36.0, "long": -50.0, "radius_km": 1, "top_n":5}
+    r = client.post("/api/salud", json=payload).json()["results"]
+    assert r.status_code == 200
+    assert r.json()["results"] == []
