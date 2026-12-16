@@ -10,6 +10,7 @@ client = TestClient(app)
 def test_reported_distance_matches_each_facility():
     payload = {"lat": -34.92, "long":-57.95, "radius_km": 5, "top_n":5}
     results = client.post("/api/salud", json=payload).json()["results"]
+    assert results
     for r in results:
         expected = haversine_vectorized(
             payload["lat"], payload["long"],
