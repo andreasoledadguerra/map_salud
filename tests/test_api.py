@@ -1,5 +1,11 @@
 import numpy as np
+
+from fastapi.testclient import TestClient
+
+from app.main import app
 from app.services.geospatial import haversine_vectorized
+
+client = TestClient(app)
 
 def test_reported_distance_matches_each_facility():
     payload = {"lat": -34.92, "long":-57.95, "radius_km": 5, "top_n":5}
