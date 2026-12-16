@@ -2,7 +2,7 @@ import numpy as np
 
 from fastapi.testclient import TestClient
 
-from app.api.endpoints import app
+from app.main import app
 from app.services.geospatial import haversine_vectorized
 
 client = TestClient(app)
