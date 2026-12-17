@@ -18,4 +18,4 @@ def load_data(path=PATH) -> pd.DataFrame:
     df[COL_LONG] = df[COL_LONG].astype(float)
     df[EST_SALUD] = df[EST_SALUD].astype(str)
     
-    return df
+    return df.reset_index(drop=True)
