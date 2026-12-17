@@ -20,7 +20,7 @@ def test_nearest_facilities_sorted_and_within_radius():
 
 def test_no_results_in_the_ocean():
     payload = {"lat": -36.0, "long": -50.0, "radius_km": 1, "top_n":5}
-    r = client.post("/api/salud", json=payload).json()["results"]
+    r = client.post("/api/salud", json=payload)
     assert r.status_code == 200
     assert r.json()["results"] == []
 
