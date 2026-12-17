@@ -71,7 +71,7 @@ if map_data and map_data.get("last_clicked"):
         results = resp.json().get("results", [])
 
     except requests.exceptions.ConnectionError:
-        st.error(f"API no disponible, ¿has levantado uvicorn?")
+        st.error("API no disponible, ¿has levantado uvicorn?")
         st.stop()
     except requests.exceptions.RequestException as e:
         st.error(f"Error al llamar a la API: {e}")
