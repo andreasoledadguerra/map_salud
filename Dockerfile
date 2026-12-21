@@ -6,4 +6,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app/ app/
 COPY streamlit_app.py .
-COPY establecimients-salud-publicos.csv .
+COPY establecimientos-salud-publicos.csv .
