@@ -7,7 +7,7 @@ def test_load_data_excludes_administrative_categories(tmp_path):
         "lat": [10.0, 20.0, 30.0, 40.0],
         "long": [100.0, 110.0, 120.0, 130.0],
         "fna": ["Hospital A", "Oficina B", "Instituto C", "Posta D"],
-        "cat": ["Dirección", "Hospital", "Clínica", "Región Sanitaria"],
+        "cat": ["Hospital","Dirección", "Instituto", "C.A.P.S"],
     })
     
     test_csv_path = tmp_path / "test_data.csv"
