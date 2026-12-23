@@ -1,9 +1,8 @@
 import pandas as pd
 import numpy as np
-from fastapi import FastAPI, requests
-from pydantic import BaseModel
+from fastapi import FastAPI
 from sklearn.neighbors import BallTree
-from typing import List
+from app.services.geospatial import haversine_vectorized
 
 from app.data.constants import (
     PATH,
@@ -16,7 +15,6 @@ from app.data.constants import (
 
 from app.models.schemas import SaludRequestModel,SaludResponseModel,SaludResultModel
 from app.data.process_load_data import load_data
-from app.services.geospatial import haversine_balltree
 
 app = FastAPI()
 
@@ -32,7 +30,7 @@ def post_establecimientos(req: SaludRequestModel) -> SaludResponseModel:
     radius_rad = req.radius_km / RADIUS_EARTH 
     indices = tree.query_radius(point_rad, r=radius_rad)[0]
 
-    distances_km = haversine_balltree(
+    distances_km = haversine_vectorized(
         req.lat, req.long, 
         df.iloc[indices][COL_LAT].values, 
         df.iloc[indices][COL_LONG].values
