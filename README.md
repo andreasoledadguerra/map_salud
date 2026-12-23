@@ -1,73 +1,105 @@
-# Map Salud
+# Map Salud - Public Health Facility Finder
 
-Map Salud is an interactive web application built with Streamlit that visualizes public health establishments on a map using geospatial data. It leverages Folium for data processing allowing users to explore health facilities in a given region from Buenos Aires Province, Argentina. 
+Map Salud is an interactive web application built with Streamlit that visualizes the nearest health facilities, ranked by distance clicking anywhere on a map of Buenos Aires Province. A **FastAPI** backend runs a nearest-neighbour search (scikit-learn `BallTree`); a **Streamlit** renders the results on a **Folium** map.
+
+[Versión en español](README.es,md)
+
+![Demo](docs/demo_1.png)
 
 ## Features
 
-- **Interactive Map Visualization**: Displays health establishments as points on an interactive map.
-- **Geospatial Data Processing**: Loads and processes CSV data containing latitude, longitude, and facility names.
-- **Tooltip Information**: Hover over points to view facility names.
-- **Responsive Design**: Built with Streamlit for easy deployment and sharing.
+- **Nearest facilities to a clicked point**, filtered by radius (km) maximum number of results, sorted by great-circle distance.
+- **REST API** (`POST /api/salud`) with Pydantic request/response validation and auto-generated docs at `/docs`.
+- **Interactive map**: results shown as markers with tooltips (name and distance); optional layer with all facilities.
+- **Tested**: 9 pytest tests covering data loading, distance calculation and the API endpoint.
+- **Dockerised**: API and UI start with a single command.
 
-## Installation
+## Architecture
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/map-salud.git
-   cd map-salud
-   ```
+```
+Streamlit UI ---POST /api/salud---> FastAPI---> Balltree (haversine) (port 8501) {lat, long, radius_km, top_n}  (port 8003) built once at startup  from the CSV
 
-2. Install the required dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+```
 
-   Note: The `requirements.txt` file includes core dependencies. You may need to install additional packages like `streamlit` if not already present:
-   ```bash
-   pip install streamlit
-   ```
+## Tech stack
 
-## Usage
-
-1. Run main.py :
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8003 --reload
-   ```
-
-2. Run the Streamlit application:
-   ```bash
-   streamlit run streamlit_app.py
-   ```
-
-3. Open your web browser and navigate to the provided local URL (usually `http://localhost:8003`).
-
-4. Interact with the map: Zoom, pan, and hover over points to view facility details.
+| Tool | Role |
+| --- | --- |
+| FastAPI + Pydantic | Backend API request/response validation |
+| scikit-learn (`BallTree`) | Haversine radius search over 2768 facilities |
+| pandas / numpy | Data loading and vectorised distance calculation |
+| Streamlit + streamlit-folium | Frontend |
+| Folium | Map rendering |
+| pytest + httpx | Tests (FastAPI `TestClient`) |
+| Docker Compose | Running API and UI together |
 
 
-## Dependencies
- - scikit-learn==1.8.0
- - fastapi==0.124.4
- - uvicorn==0.38.0
- - streamlit==1.52.1
- - folium==0.20.0
- - streamlit_folium==0.25.3
+## Quick start
+
+**With Docker**
+
+```bash
+git clone https://github.com/andreasoledadguerra/map_salud.git
+cd map_salud
+docker compose up --build
+```
+
+- UI: http://localhost:8501
+- API docs: http://localhost:8003/docs
+
+**Without Docker** (requires Python ≥ 3.11; tested on 3.12)
+
+```bash
+git clone https://github.com/andreasoledadguerra/map_salud.git
+cd map_salud
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# Terminal 1 - API (run frfom the repo root)
+uvicorn app.main:app --port 8003
+
+# Terminal 2 - UI (activate the venv again first)
+streamlit run streamlit_app.py
+```
+
+
+**Tests**
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+## API example
+
+```bash
+curl -s -X POST http://localhost:8003/api/salud \
+   -H "Content-Type: application/json" \
+   -d '{"lat": -34.92, "long": -57.95, "radius_km": 2, "top_n": 3}'
+```
+
+```json
+{
+   "request":{"lat": -34.92, "long": -57.95, "radius_km": 2.0, "top_n": 3}'
+   "results": [
+      {"lat": -34.92043158, "long": -57.943167196, "fna": "Laboratorio", "distance_km": 0.6248215963919203},
+      {"lat": -34.92464587, "long": -57.957099699, "fna": "Hosp. Zonal Esp. de Odontología Inf. Dr. A. M. Bollini", "distance_km": 0.8281673987938083},
+      {"lat": -34.92504624, "long": -57.959481253, "fna": "Laboratorio de Prótesis Sede Ministerio de Salud", "distance_km": 1.0305711957642143},
+   ]
+}
+```
+
+`fna` is the facility name, `distance_km`the straight-line distance from queried point.
 
 ## Data
 
-The application requires a CSV file named `establecimientos-salud-publicos.csv` with the following columns:
-- `lat` (COL_LAT): Latitude of the health establishment
-- `long`(COL_LONG): Longitude of the health establishment
-- `fna` (EST_SALUD) : Name of the health facility
+- **Source**: [Establecimientos de salud públicos (Año 2022)](https://catalogo.datos.)
 
 
-## Project Structure
 
-- `main.py`: Main Streamlit application script
-- `main.ipynb`: Jupyter notebook for data exploration and prototyping
-- `requirements.txt`: Python dependencies
-- `README.md`: This file
-- `.gitignore`: Git ignore rules
-- `LICENSE`: Project license
+
+
 
 ## Contributing
 
