@@ -94,7 +94,75 @@ curl -s -X POST http://localhost:8003/api/salud \
 
 ## Data
 
-- **Source**: [Establecimientos de salud públicos (Año 2022)](https://catalogo.datos.)
+
+- **Source**: [Establecimientos de salud públicos (Año 2022)](https://catalogo.datos.gba.gob.ar/dataset/establecimientos-salud),
+  Ministerio de Salud de la Provincia de Buenos Aires, Datos Abiertos PBA.
+- **License**: Creative Commons Attribution 4.0.
+- **Retrieved**: approx. November 2025 (file timestamp: 2025-11-13).
+  Dataset year: 2022.
+- **Format**: semicolon-separated CSV, included in the repo (2,840 records).
+  Columns used: `lat`, `long`, `fna` (facility name) and `cat` (category,
+  used only for filtering).
+- **Filtering** (see `app/data/constants.py` and
+  `app/data/process_load_data.py`): 72 records are excluded, leaving
+  **2,768** facilities.
+  - 59 by category: `Dirección`, `Región Sanitaria`, `Departamento`, `Oficina`
+    (administrative offices).
+  - 10 of category `Instituto`: a simplification, since some of them are
+    care facilities.
+  - 3 whose name starts with "Dirección" but that belong to other categories.
+
+
+
+## Project structure
+
+```
+app/
+├── main.py                   # FastAPI app and POST /api/salud
+├── models/schemas.py         # Pydantic request/response models
+├── services/geospatial.py    # Vectorised haversine distance
+└── data/
+    ├── constants.py          # CSV path, column names, excluded categories
+    └── process_load_data.py  # CSV loading and filtering
+tests/                        # pytest: data loading, haversine, API endpoint
+streamlit_app.py              # Streamlit client
+main.ipynb                    # Exploratory data analysis
+establecimientos-salud-publicos.csv
+Dockerfile · docker-compose.yml · .dockerignore
+requirements.txt · requirements-dev.txt · pytest.ini
+```
+
+## Design decisions
+
+- **`BallTree` with haversine metric**: latitude and longitude are angles on a
+  sphere, so Euclidean distance would be wrong. The tree is built once at
+  startup. With ~2.8k points a brute-force numpy scan would also be
+  instantaneous; the index is there so the search scales to larger datasets.
+- **Radius in radians**: `BallTree` with the haversine metric works in
+  radians, so the query receives `radius_km / earth_radius_km`.
+- **Exact distances with numpy**: the tree returns the candidates inside the
+  radius, and a vectorised haversine function computes their distances,
+  preserving input order. A test compares each reported distance against an
+  independent calculation.
+- **Separate API and UI**: the search logic can be reused by any client and
+  tested without Streamlit.
+- **`API_URL` environment variable**: inside Docker Compose the UI reaches the
+  API by service name (`http://api:8003`), not `localhost`.
+- **Path independent of the working directory**: the CSV path is built from
+  the location of `constants.py`, so the app and tests run from any directory.
+
+## Limitations & next steps
+
+- Straight-line distance, not travel time or route.
+- Static 2022 dataset. Many facilities have generic names (2,510 unique names
+  across 2,840 records).
+- No facility-type filter is exposed yet, although the `cat` column would
+  allow one.
+- Exclusion rules are heuristic (category plus a name prefix).
+- The UI also reads the CSV directly (map centre and "show all markers").
+  Drawing ~2.8k individual markers may be slow in the browser (not measured).
+- Distances are computed per request over the candidates only; there is no
+  caching or pagination.
 
 
 
