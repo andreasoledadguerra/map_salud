@@ -11,10 +11,10 @@ client = TestClient(app)
 @pytest.mark.parametrize("payload", [
     {"lat": 91, "long": -57.95},
     {"lat": -34.92, "long": 181},
-    {"lat": -34.92, "long" -57.95,"radius_km": 0},
-    {"lat": -34.92, "long" -57.95,"radius_km": 51},
-    {"lat": -34.92, "long" -57.95, "top_n": 0},
-    {"lat": -34.92, "long" -57.95, "top_n": 201},
+    {"lat": -34.92, "long": -57.95,"radius_km": 0},
+    {"lat": -34.92, "long": -57.95,"radius_km": 51},
+    {"lat": -34.92, "long": -57.95, "top_n": 0},
+    {"lat": -34.92, "long": -57.95, "top_n": 201},
 ])
 def test_out_of_range_payload_returns_422(payload):
     assert client.post("/api/salud", json=payload).status_code == 422
