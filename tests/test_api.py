@@ -15,6 +15,10 @@ client = TestClient(app)
     {"lat": -34.92, "long": -57.95,"radius_km": 51},
     {"lat": -34.92, "long": -57.95, "top_n": 0},
     {"lat": -34.92, "long": -57.95, "top_n": 201},
+    {"lat": 90, "long": 0},
+    {"lat": -90, "long": -180},
+    {"lat": 0, "long": 180},
+    {"lat": -34.92, "long": -57.95, "radius_km": 50, "top_n": 200},
 ])
 def test_out_of_range_payload_returns_422(payload):
     assert client.post("/api/salud", json=payload).status_code == 422
