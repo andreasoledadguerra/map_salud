@@ -11,7 +11,7 @@ Map Salud is an interactive web application built with Streamlit that visualizes
 - **Nearest facilities to a clicked point**, filtered by radius (km) maximum number of results, sorted by great-circle distance.
 - **REST API** (`POST /api/salud`) with Pydantic request/response validation and auto-generated docs at `/docs`.
 - **Interactive map**: results shown as markers with tooltips (name and distance); optional layer with all facilities.
-- **Tested**: 9 pytest tests covering data loading, distance calculation and the API endpoint.
+- **Tested**: 19 pytest tests covering data loading, distance calculation, input validation and the API endpoint.
 - **Dockerised**: API and UI start with a single command.
 
 ## Architecture
@@ -91,6 +91,9 @@ curl -s -X POST http://localhost:8003/api/salud \
 ```
 
 `fna` is the facility name, `distance_km`the straight-line distance from queried point.
+
+Input limits (outside them the API answers `422`): `lat`in [-90, 90], `long`en [-180, 180], `radius_km` greater than 0 and at most 50, `top_n`between 1 and 200.
+
 
 ## Data
 
