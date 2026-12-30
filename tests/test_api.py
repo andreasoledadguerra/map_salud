@@ -8,25 +8,32 @@ from app.services.geospatial import haversine_vectorized
 
 client = TestClient(app)
 
-@pytest.mark.parametrize("payload", [
+# Cases that the API must reject (answer 422)
+INVALID_PAYLOADS = [
     {"lat": 91, "long": -57.95},
     {"lat": -34.92, "long": 181},
-    {"lat": -34.92, "long": -57.95,"radius_km": 0},
-    {"lat": -34.92, "long": -57.95,"radius_km": 51},
+    {"lat": -34.92, "long": -57.95, "radius_km": 0},
+    {"lat": -34.92, "long": -57.95, "radius_km": 51},
     {"lat": -34.92, "long": -57.95, "top_n": 0},
     {"lat": -34.92, "long": -57.95, "top_n": 201},
+]
+
+# Exact limit values that the API must accept (answer 200)
+BOUNDARY_PAYLOADS = [
     {"lat": 90, "long": 0},
     {"lat": -90, "long": -180},
     {"lat": 0, "long": 180},
     {"lat": -34.92, "long": -57.95, "radius_km": 50, "top_n": 200},
-])
+]
 
-def test_boundary_values_are_accepted(payload):
-    assert client.post("/api/salud", json=payload).status_code == 200
-
-    
+@pytest.mark.parametrize("payload", INVALID_PAYLOADS)
 def test_out_of_range_payload_returns_422(payload):
     assert client.post("/api/salud", json=payload).status_code == 422
+
+
+@pytest.mark.parametrize("payload", BOUNDARY_PAYLOADS)
+def test_boundary_values_are_accepted(payload):
+    assert client.post("/api/salud", json=payload).status_code == 200
 
 
 def test_nearest_facilities_sorted_and_within_radius():
