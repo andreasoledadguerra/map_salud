@@ -19,8 +19,8 @@ los resultados en un mapa de **Folium**.
   Pydantic y documentación autogenerada en `/docs`.
 - **Mapa interactivo**: resultados como marcadores con tooltip (nombre y
   distancia); capa opcional con todos los establecimientos.
-- **Testeado**: 9 tests con pytest que cubren la carga de datos, el cálculo de
-  distancias y el endpoint de la API.
+- **Testeado**: 19 tests con pytest que cubren la carga de datos, el cálculo de
+  distancias, la validación de entrada y el endpoint de la API.
 - **Dockerizado**: la API y la interfaz se levantan con un solo comando.
 
 ## Arquitectura
@@ -100,6 +100,8 @@ curl -s -X POST http://localhost:8003/api/salud \
 
 `fna` es el nombre del establecimiento y `distance_km` la distancia en línea
 recta desde el punto consultado.
+
+Limites de entrada (fuera de ellos la API responde `422`): `lat`en [-90, 90], `long` en [-180, 180], `radius_km`mayor que 0 y como máximo 50, `top_n`entre 1 y 200.
 
 ## Datos
 
